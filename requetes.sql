@@ -39,17 +39,27 @@ SELECT c.id, c.name, SUM(oi.unit_price * oi.quantity) AS total_spent FROM custom
 
 -- Query 14: Show the critical stock plants 
 CREATE OR REPLACE VIEW vstockcritique AS
-SELECT * FROM vstockcritique ORDER BY current_stock DESC, plant_name ASC;
+SELECT
+    p.id,
+    p.name AS plant_name,
+    p.stock AS current_stock
+FROM plant p
+WHERE p.stock <= p.alert_threshold;
+
+SELECT * FROM vstockcritique
+ORDER BY current_stock DESC, plant_name ASC;
 
 -- Query 15:
---INSERT
+-- INSERT
 INSERT INTO plant (name, selling_price, stock, alert_threshold, category_id)
 VALUES ('Aloe Vera Test', 14.50, 12, 4, 1);
 
+-- UPDATE
 UPDATE plant
 SET stock = 10,
 selling_price = 50
 WHERE name = 'Aloe Vera Test';
 
+-- DELETE
 DELETE FROM plant
 WHERE name = 'Aloe Vera Test';
