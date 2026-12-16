@@ -1,0 +1,70 @@
+
+
+Table "category" {
+  "id" INT [pk, increment]
+  "name" VARCHAR(100) [unique, not null]
+}
+
+Table "plant" {
+  "id" INT [pk, increment]
+  "name" VARCHAR(150) [not null]
+  "selling_price" DECIMAL(10,2) [not null, check: `selling_price > 0`]
+  "stock" INT [not null, check: `stock >= 0`, default: 0]
+  "alert_threshold" INT [not null, check: `alert_threshold >=0`, default: 5]
+  "category_id" INT [not null]
+}
+
+Table "supplier" {
+  "id" INT [pk, increment]
+  "name" VARCHAR(150) [not null]
+  "city" VARCHAR(100) [not null]
+  "phone" VARCHAR(20) [not null]
+}
+
+Table "supplier_plant" {
+  "supplier_id" INT [not null]
+  "plant_id" INT [not null]
+  "purchase_price" DECIMAL(10,2) [not null, check: `purchase_price > 0`]
+
+  Indexes {
+    (supplier_id, plant_id) [pk]
+  }
+}
+
+Table "customer" {
+  "id" INT [pk, increment]
+  "name" VARCHAR(150) [not null]
+  "city" VARCHAR(100) [not null]
+  "phone" VARCHAR(20) [not null]
+  "email" VARCHAR(150) [unique, not null]
+}
+
+Table "orders" {
+  "id" INT [pk, increment]
+  "order_date" DATE [not null]
+  "status" VARCHAR(20) [not null, check: `status IN ('pending', 'delivered', 'cancelled')`, default: 'pending']
+  "customer_id" INT [not null]
+}
+
+Table "order_item" {
+  "order_id" INT [not null]
+  "plant_id" INT [not null]
+  "quantity" INT [not null, check: `quantity >=1`]
+  "unit_price" DECIMAL(10,2) [not null, check: `unit_price>0`]
+
+  Indexes {
+    (order_id, plant_id) [pk]
+  }
+}
+
+Ref:"category"."id" <? "plant"."category_id" [delete: restrict]
+
+Ref:"supplier"."id" <? "supplier_plant"."supplier_id"
+
+Ref:"plant"."id" <? "supplier_plant"."plant_id"
+
+Ref:"customer"."id" <? "orders"."customer_id"
+
+Ref:"orders"."id" <? "order_item"."order_id"
+
+Ref:"plant"."id" <? "order_item"."plant_id"
